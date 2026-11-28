@@ -284,7 +284,15 @@
       if (data.hero) {
         var h1 = document.getElementById('hero-headline');
         if (h1 && data.hero.headline) {
-          h1.innerHTML = data.hero.headline + '<br /><span class="hero-h1-sub">' + (data.hero.headline_sub || '') + '</span>';
+          h1.textContent = data.hero.headline;
+        }
+        var mobH1 = document.querySelector('.hero-name-mobile');
+        if (mobH1 && data.hero.headline) {
+          mobH1.textContent = data.hero.headline;
+        }
+        var tagline = document.querySelector('.hero-tagline');
+        if (tagline && data.hero.headline_sub) {
+          tagline.textContent = data.hero.headline_sub;
         }
         var bio = document.querySelector('.hero-bio');
         if (bio && data.hero.bio) bio.textContent = data.hero.bio;
@@ -297,6 +305,9 @@
 
         // Custom portrait image uploaded via CMS
         if (data.hero.portrait_image) {
+          var mobAvatar = document.querySelector('.avatar-circle-img');
+          if (mobAvatar) mobAvatar.src = data.hero.portrait_image;
+
           var frame = document.querySelector('.portrait-frame');
           var existingPh = document.querySelector('.portrait-placeholder');
           var existingImg = document.querySelector('.portrait-frame .portrait-img');
@@ -449,4 +460,106 @@
       // Graceful degradation: keeps original static HTML pristine
       console.info('Static content rendered (CMS offline or defaults preserved):', err.message);
     });
+})();
+
+/* ─── 10. INTERACTIVE PHOTO CAROUSELS (Selected Work) ───────────────── */
+(function initCardCarousels() {
+  var carousels = document.querySelectorAll('.card-carousel');
+  if (!carousels.length) return;
+
+  carousels.forEach(function(carousel) {
+    var slides = carousel.querySelectorAll('.carousel-slide');
+    var total = slides.length;
+    if (total <= 1) return;
+
+    var prevBtn = carousel.querySelector('.carousel-prev');
+    var nextBtn = carousel.querySelector('.carousel-next');
+    var idxSpan = carousel.querySelector('.carousel-idx');
+    var dotsContainer = carousel.querySelector('.carousel-dots');
+    var current = 0;
+
+    // Build indicator dots (max 7-9 dots to prevent visual crowding)
+    var numDots = Math.min(total, 7);
+    if (dotsContainer) {
+      dotsContainer.innerHTML = '';
+      for (var d = 0; d < numDots; d++) {
+        var dot = document.createElement('span');
+        dot.className = 'carousel-dot' + (d === 0 ? ' is-active' : '');
+        dotsContainer.appendChild(dot);
+      }
+    }
+    var dots = dotsContainer ? dotsContainer.querySelectorAll('.carousel-dot') : [];
+
+    function updateSlide(newIdx) {
+      slides[current].classList.remove('is-active');
+      current = (newIdx + total) % total;
+      slides[current].classList.add('is-active');
+
+      // Ensure eager loading on accessed image
+      var img = slides[current].querySelector('img');
+      if (img && img.getAttribute('loading') === 'lazy') {
+        img.setAttribute('loading', 'eager');
+      }
+
+      // Update counter pill
+      if (idxSpan) {
+        idxSpan.textContent = current + 1;
+      }
+
+      // Update active dot
+      if (dots.length) {
+        dots.forEach(function(dot) { dot.classList.remove('is-active'); });
+        var activeDotIdx = Math.round((current / (total - 1)) * (dots.length - 1));
+        if (dots[activeDotIdx]) {
+          dots[activeDotIdx].classList.add('is-active');
+        }
+      }
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        updateSlide(current - 1);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        updateSlide(current + 1);
+      });
+    }
+
+    // Touch swipe support on mobile devices
+    var touchStartX = 0;
+    var touchEndX = 0;
+    carousel.addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    carousel.addEventListener('touchend', function(e) {
+      touchEndX = e.changedTouches[0].screenX;
+      var diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 35) {
+        if (diff > 0) {
+          updateSlide(current + 1);
+        } else {
+          updateSlide(current - 1);
+        }
+      }
+    }, { passive: true });
+
+    // Keyboard navigation when hovering or focusing on card
+    carousel.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        updateSlide(current + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        updateSlide(current - 1);
+      }
+    });
+  });
 })();

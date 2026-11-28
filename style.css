@@ -428,16 +428,40 @@ img {
   align-items: center;
 }
 
+.hero-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--taupe);
+  text-transform: uppercase;
+  margin-bottom: 0.65rem;
+}
+
 .hero-h1 {
-  font-size: clamp(2.1rem, 5vw, 4.25rem);
-  line-height: 1.03;
+  font-size: clamp(2.4rem, 4.8vw, 4.25rem);
+  line-height: 1.05;
   letter-spacing: -0.04em;
   color: var(--espresso);
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.65rem;
 }
-.hero-h1-sub {
-  display: block;
+
+.hero-tagline {
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   color: var(--mocha);
+  font-weight: 700;
+  margin-bottom: 1.35rem;
+  display: block;
+}
+
+/* Mobile Hero Avatar (hidden by default on desktop) */
+.hero-mobile-header {
+  display: none;
+}
+.hero-desktop-title-block {
+  display: block;
 }
 
 .hero-bio {
@@ -638,6 +662,165 @@ img {
 .ratio-tall    { aspect-ratio: 3 / 4; }
 .ratio-square  { aspect-ratio: 1 / 1; }
 .ratio-portrait { aspect-ratio: 4 / 5; }
+
+/* ─── Card Interactive Photo Carousels ────────────────────────────── */
+.card-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--stone-light);
+  user-select: none;
+}
+
+.carousel-track {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.carousel-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.35s var(--ease-out-expo);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.carousel-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.carousel-slide-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+}
+
+.carousel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+.carousel-slide-link:hover .carousel-img {
+  transform: scale(1.025);
+}
+
+/* Badge (Counter pill like Instagram top right) */
+.carousel-badge {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  background: rgba(35, 27, 24, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Circular arrow buttons */
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--espresso);
+  border: 1px solid rgba(35, 27, 24, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 15;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: background 0.2s, transform 0.2s, color 0.2s, opacity 0.2s;
+  opacity: 0.9;
+}
+.carousel-prev {
+  left: 0.85rem;
+}
+.carousel-next {
+  right: 0.85rem;
+}
+.carousel-btn:hover {
+  background: #FFFFFF;
+  color: var(--mocha);
+  transform: translateY(-50%) scale(1.08);
+  opacity: 1;
+}
+.carousel-btn:focus-visible {
+  outline: 2.5px solid var(--mocha);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .carousel-btn {
+    opacity: 0;
+  }
+  .card-frame:hover .carousel-btn {
+    opacity: 0.95;
+  }
+  .card-frame:hover .carousel-btn:hover {
+    opacity: 1;
+  }
+}
+
+/* Dot indicators */
+.carousel-dots {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  z-index: 10;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(35, 27, 24, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+  max-width: 85%;
+  overflow: hidden;
+}
+.carousel-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background 0.25s, transform 0.25s;
+}
+.carousel-dot.is-active {
+  background: #FFFFFF;
+  transform: scale(1.4);
+}
 
 .card-cover {
   width: 100%;
@@ -1347,15 +1530,16 @@ img {
     top: 0;
     right: 0;
     width: min(320px, 85vw);
-    height: 100%;
-    background: var(--white);
-    z-index: 950;
+    height: 100vh;
+    background: #FFFFFF !important;
+    box-shadow: -12px 0 40px rgba(35, 27, 24, 0.25);
+    z-index: 99999;
     padding: 5rem 2rem 2rem;
     flex-direction: column;
     transform: translateX(100%);
     visibility: hidden;
     pointer-events: none;
-    transition: transform 0.4s var(--ease-out-expo), visibility 0.4s;
+    transition: transform 0.35s var(--ease-out-expo), visibility 0.35s;
     border-left: 1px solid var(--stone);
   }
   .mobile-drawer.is-open {
@@ -1372,15 +1556,68 @@ img {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(35, 27, 24, 0.4);
-    z-index: 940;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(35, 27, 24, 0.6) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 99998;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s;
+    transition: opacity 0.3s ease;
   }
   .drawer-overlay.is-active {
     opacity: 1;
     pointer-events: all;
+  }
+
+  /* Hero Mobile Layout */
+  .hero-desktop-title-block {
+    display: none;
+  }
+  .hero-mobile-header {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    margin-bottom: 1.25rem;
+  }
+  .hero-mobile-avatar {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2.5px solid var(--mocha);
+    box-shadow: 0 4px 16px rgba(120, 90, 70, 0.25);
+    background: var(--stone-light);
+  }
+  .avatar-circle-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .hero-mobile-title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .hero-name-mobile {
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    color: var(--espresso);
+  }
+  .hero-tagline {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Hide the large rectangular portrait on mobile completely */
+  .hero-portrait-desktop {
+    display: none !important;
   }
 
   /* Hero */
@@ -1390,7 +1627,7 @@ img {
   }
   .hero-inner {
     grid-template-columns: 1fr;
-    gap: 2.5rem;
+    gap: 2rem;
   }
   .hero-portrait {
     align-items: center;
