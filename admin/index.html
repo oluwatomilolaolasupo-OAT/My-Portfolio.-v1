@@ -3,13 +3,85 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OAT Photography — Content Manager</title>
-  <!-- Sveltia CMS: drop-in replacement for Decap/Netlify CMS with native GitHub PKCE auth -->
-  <style>
-    body { margin: 0; font-family: system-ui, sans-serif; }
-  </style>
+  <title>OAT Photography — Portfolio Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+  <!-- ═══════════════════════ LOADING SCREEN ═══════════════════════ -->
+  <div id="view-loading" class="center-screen">
+    <div class="brand-pill">OAT PHOTOGRAPHY</div>
+    <p class="muted-text">Checking session…</p>
+  </div>
+
+  <!-- ═══════════════════════ LOGIN / SETUP SCREEN ═══════════════════════ -->
+  <main id="view-login" class="center-screen is-hidden">
+    <div class="login-card">
+      <div class="brand-pill">OAT PHOTOGRAPHY · CMS</div>
+      <h1>Portfolio Content Manager</h1>
+      <p class="login-sub">
+        Sign in with the authorized Google account to edit text, manage carousel galleries, and update portraits.
+      </p>
+
+      <div id="google-btn-wrap" class="google-btn-wrap"></div>
+
+      <div id="login-error" class="alert alert-error is-hidden" role="alert"></div>
+
+      <div id="setup-checklist" class="setup-box is-hidden">
+        <h2>Vercel Environment Setup Required</h2>
+        <p>Add these Environment Variables in Vercel Dashboard (Project → Settings → Environment Variables), then redeploy:</p>
+        <ul id="setup-list" class="setup-list"></ul>
+      </div>
+
+      <div class="login-footer">
+        <a href="/" class="text-link">← Back to Portfolio</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════════════════════ MAIN EDITOR APP ═══════════════════════ -->
+  <div id="view-app" class="app-shell is-hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-logo">OAT</span>
+        <div class="topbar-title-group">
+          <strong>Portfolio Manager</strong>
+          <span id="repo-badge" class="topbar-sub">Abigael Olasupo</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="dirty-badge" class="dirty-badge is-hidden">Unsaved edits</span>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">View Live Site ↗</a>
+        <button id="btn-publish" type="button" class="btn btn-primary">Publish Changes</button>
+        <div class="user-chip" id="user-chip">
+          <img id="user-avatar" src="" alt="" class="user-avatar is-hidden" />
+          <span id="user-email" class="user-email"></span>
+          <button id="btn-logout" type="button" class="btn-icon" title="Sign out" aria-label="Sign out">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="status-banner" class="status-banner is-hidden" role="status"></div>
+
+    <div class="workspace">
+      <nav class="sidebar" aria-label="CMS sections">
+        <button type="button" class="nav-tab is-active" data-tab="hero">Hero &amp; Portraits</button>
+        <button type="button" class="nav-tab" data-tab="portfolio">Selected Work &amp; Carousels</button>
+        <button type="button" class="nav-tab" data-tab="verticals">Creative Pillars</button>
+        <button type="button" class="nav-tab" data-tab="testimonials">Testimonials</button>
+        <button type="button" class="nav-tab" data-tab="about">About &amp; Contact</button>
+      </nav>
+
+      <main class="editor-pane" id="editor-pane">
+        <!-- Rendered dynamically by admin.js -->
+      </main>
+    </div>
+  </div>
+
+  <script src="/admin/admin.js"></script>
 </body>
 </html>

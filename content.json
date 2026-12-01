@@ -11,44 +11,102 @@
   "nav": {
     "instagram_url": "https://www.instagram.com/oat_graphy/",
     "tiktok_url": "https://www.tiktok.com/@theoatgrapher",
-    "facebook_url": "https://www.facebook.com"
+    "facebook_url": "https://facebook.com"
   },
   "portfolio": [
     {
       "num": "01",
+      "folder": "weddings",
       "category": "Weddings",
       "location": "Ibadan, Nigeria",
       "title": "A&M Wedding Collection — Ibadan",
       "url": "https://www.instagram.com/p/DcrOHrdiMJ3/",
       "description": "Full-day wedding and bridal photography series highlighting traditional purple-themed elegance and candid couple moments.",
-      "skill": "Live-Event Storytelling & Ceremony Lighting"
+      "skill": "Live-Event Storytelling & Ceremony Lighting",
+      "images": [
+        "images/weddings/wedding-1.webp",
+        "images/weddings/wedding-2.webp",
+        "images/weddings/wedding-3.webp",
+        "images/weddings/wedding-4.webp",
+        "images/weddings/wedding-5.webp",
+        "images/weddings/wedding-6.webp",
+        "images/weddings/wedding-7.webp",
+        "images/weddings/wedding-8.webp",
+        "images/weddings/wedding-9.webp",
+        "images/weddings/wedding-10.webp",
+        "images/weddings/wedding-11.webp",
+        "images/weddings/wedding-12.webp",
+        "images/weddings/wedding-13.webp",
+        "images/weddings/wedding-14.webp",
+        "images/weddings/wedding-15.webp",
+        "images/weddings/wedding-16.webp",
+        "images/weddings/wedding-17.webp"
+      ]
     },
     {
       "num": "02",
+      "folder": "editorial",
       "category": "Editorial",
       "location": "Studio",
       "title": "Vintage Love Through the Ages — Editorial Concept",
       "url": "https://www.instagram.com/p/DVOsTVkiDnp/",
       "description": "Creative studio and silhouette portrait series contrasting 1960s nostalgic styling with contemporary romance.",
-      "skill": "Creative Direction & Silhouette Lighting"
+      "skill": "Creative Direction & Silhouette Lighting",
+      "images": [
+        "images/editorial/editorial-1.webp",
+        "images/editorial/editorial-2.webp",
+        "images/editorial/editorial-3.webp",
+        "images/editorial/editorial-4.webp"
+      ]
     },
     {
       "num": "03",
+      "folder": "convocation",
       "category": "Convocation",
       "location": "Ekiti State University",
       "title": "EKSU Convocation & Milestone Portraits",
       "url": "https://www.instagram.com/p/Dct67IbiE_E/",
       "description": "Outdoor graduation portrait series celebrating academic milestones at Ekiti State University.",
-      "skill": "On-Location Natural Light & Skin-Tone Retouching"
+      "skill": "On-Location Natural Light & Skin-Tone Retouching",
+      "images": [
+        "images/convocation/convocation-1.webp",
+        "images/convocation/convocation-2.webp",
+        "images/convocation/convocation-3.webp",
+        "images/convocation/convocation-4.webp",
+        "images/convocation/convocation-5.webp",
+        "images/convocation/convocation-6.webp",
+        "images/convocation/convocation-7.webp",
+        "images/convocation/convocation-8.webp",
+        "images/convocation/convocation-9.webp",
+        "images/convocation/convocation-10.webp",
+        "images/convocation/convocation-11.webp",
+        "images/convocation/convocation-12.webp",
+        "images/convocation/convocation-13.webp",
+        "images/convocation/convocation-14.webp",
+        "images/convocation/convocation-15.webp",
+        "images/convocation/convocation-16.webp",
+        "images/convocation/convocation-17.webp",
+        "images/convocation/convocation-18.webp",
+        "images/convocation/convocation-19.webp"
+      ]
     },
     {
       "num": "04",
+      "folder": "studio",
       "category": "Studio",
       "location": "Studio, SW Nigeria",
       "title": "Studio Editorial & Birthday Portraits",
       "url": "https://www.instagram.com/p/DPJVriMCIfH/",
       "description": "Clean, studio-lit portrait collection showcasing expressive styling, textured backdrops, and sharp retouching.",
-      "skill": "Studio Strobe Control & Color Grading"
+      "skill": "Studio Strobe Control & Color Grading",
+      "images": [
+        "images/studio/studio-1.webp",
+        "images/studio/studio-2.webp",
+        "images/studio/studio-3.webp",
+        "images/studio/studio-4.webp",
+        "images/studio/studio-5.webp",
+        "images/studio/studio-6.webp"
+      ]
     }
   ],
   "verticals": [
@@ -98,10 +156,19 @@
     }
   ],
   "about": {
+    "portrait_image": "images/abigael-portrait.png",
     "bio": "I am Olasupo Abigael Tomilola, the creative behind @oat_graphy, a photographer based in Southwest Nigeria specializing in weddings, milestone graduations, and expressive studio portraiture. Whether directing a vintage silhouette concept or documenting a bustling wedding day in Ibadan or Ekiti, I focus on clean lighting, authentic emotion, and natural skin tones. Every gallery featured above is a live client or creative portfolio project ready for viewing.",
-    "tags": ["Wedding Photography", "Convocation Portraits", "Editorial Concepts", "Studio Lighting", "Natural Light", "Color Grading"]
+    "tags": [
+      "Wedding Photography",
+      "Convocation Portraits",
+      "Editorial Concepts",
+      "Studio Lighting",
+      "Natural Light",
+      "Color Grading"
+    ]
   },
   "contact": {
+    "portrait_image": "images/ready-to-work.jpg",
     "instagram_url": "https://www.instagram.com/oat_graphy/",
     "instagram_handle": "@oat_graphy",
     "tiktok_url": "https://www.tiktok.com/@theoatgrapher",

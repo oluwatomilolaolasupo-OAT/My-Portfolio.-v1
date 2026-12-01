@@ -91,7 +91,14 @@
 })();
 
 /* ─── 3. TESTIMONIAL SLIDER ────────────────────────────────────────── */
-(function initTestimonials() {
+var testimonialController = null;
+function initTestimonials() {
+  if (testimonialController) {
+    testimonialController.abort();
+  }
+  testimonialController = new AbortController();
+  var signal = testimonialController.signal;
+
   var slides   = document.querySelectorAll('.testimonial-slide');
   var dots     = document.querySelectorAll('.t-dot');
   var prevBtn  = document.getElementById('tPrev');
@@ -103,21 +110,32 @@
   var total    = slides.length;
   var autoTimer = null;
 
+  slides.forEach(function(s, i) {
+    s.classList.toggle('is-active', i === 0);
+    s.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+  });
+  dots.forEach(function(d, i) {
+    d.classList.toggle('t-dot--active', i === 0);
+    d.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+  });
+
   function goTo(index, focus) {
-    // Hide current
+    if (!slides[current]) return;
     slides[current].classList.remove('is-active');
     slides[current].setAttribute('aria-hidden', 'true');
-    dots[current].classList.remove('t-dot--active');
-    dots[current].setAttribute('aria-pressed', 'false');
+    if (dots[current]) {
+      dots[current].classList.remove('t-dot--active');
+      dots[current].setAttribute('aria-pressed', 'false');
+    }
 
-    // Update index
     current = (index + total) % total;
 
-    // Show new
     slides[current].classList.add('is-active');
     slides[current].setAttribute('aria-hidden', 'false');
-    dots[current].classList.add('t-dot--active');
-    dots[current].setAttribute('aria-pressed', 'true');
+    if (dots[current]) {
+      dots[current].classList.add('t-dot--active');
+      dots[current].setAttribute('aria-pressed', 'true');
+    }
 
     if (focus) {
       var q = slides[current].querySelector('.testimonial-quote');
@@ -128,10 +146,9 @@
   }
 
   function next() { goTo(current + 1, false); }
-  function prev() { goTo(current - 1, false); }
 
-  // Auto-advance every 7s
   function startAuto() {
+    clearInterval(autoTimer);
     autoTimer = setInterval(next, 7000);
   }
   function resetAuto() {
@@ -139,23 +156,26 @@
     startAuto();
   }
 
-  prevBtn && prevBtn.addEventListener('click', function() { goTo(current - 1, false); });
-  nextBtn && nextBtn.addEventListener('click', function() { goTo(current + 1, false); });
-
-  dots.forEach(function(dot, i) {
-    dot.addEventListener('click', function() { goTo(i, true); });
+  signal.addEventListener('abort', function() {
+    clearInterval(autoTimer);
   });
 
-  // Keyboard support on track
+  prevBtn && prevBtn.addEventListener('click', function() { goTo(current - 1, false); }, { signal: signal });
+  nextBtn && nextBtn.addEventListener('click', function() { goTo(current + 1, false); }, { signal: signal });
+
+  dots.forEach(function(dot, i) {
+    dot.addEventListener('click', function() { goTo(i, true); }, { signal: signal });
+  });
+
   var track = document.getElementById('testimonialsTrack');
   track && track.addEventListener('keydown', function(e) {
     if (e.key === 'ArrowRight') { goTo(current + 1, false); }
     if (e.key === 'ArrowLeft')  { goTo(current - 1, false); }
-  });
+  }, { signal: signal });
 
-  // Pause auto-advance when testimonials section is out of view
   if ('IntersectionObserver' in window) {
     var sectionObs = new IntersectionObserver(function(entries) {
+      if (signal.aborted) return;
       entries.forEach(function(entry) {
         if (entry.isIntersecting) { startAuto(); }
         else { clearInterval(autoTimer); }
@@ -163,14 +183,12 @@
     }, { threshold: 0.2 });
     var section = document.querySelector('.testimonials-section');
     section && sectionObs.observe(section);
+    signal.addEventListener('abort', function() { sectionObs.disconnect(); });
   } else {
     startAuto();
   }
-
-  // Show first slide
-  slides[0].classList.add('is-active');
-  slides[0].removeAttribute('aria-hidden');
-})();
+}
+initTestimonials();
 
 /* ─── 4. STICKY NAV — subtle shadow on scroll ─────────────────────── */
 (function initStickyNav() {
@@ -272,6 +290,23 @@
 
 /* ─── 9. CMS CONTENT HYDRATION (content.json) ──────────────────────── */
 (function initCMSContent() {
+  function setMultilineText(el, text) {
+    if (!el || typeof text !== 'string') return;
+    el.textContent = '';
+    var parts = text.split('\n');
+    parts.forEach(function(part, idx) {
+      el.appendChild(document.createTextNode(part));
+      if (idx < parts.length - 1) el.appendChild(document.createElement('br'));
+    });
+  }
+
+  function updateLinkHrefAndLabel(links, url, textWithArrow) {
+    links.forEach(function(a) {
+      if (url) a.href = url;
+      if (textWithArrow) a.textContent = textWithArrow;
+    });
+  }
+
   fetch('./content.json?_t=' + Date.now())
     .then(function(res) {
       if (!res.ok) throw new Error('CMS file not found');
@@ -280,49 +315,53 @@
     .then(function(data) {
       if (!data) return;
 
-      // Hero
+      // Hero & Shared Portraits
       if (data.hero) {
         var h1 = document.getElementById('hero-headline');
-        if (h1 && data.hero.headline) {
-          h1.textContent = data.hero.headline;
-        }
+        if (h1 && data.hero.headline) h1.textContent = data.hero.headline;
+
         var mobH1 = document.querySelector('.hero-name-mobile');
-        if (mobH1 && data.hero.headline) {
-          mobH1.textContent = data.hero.headline;
+        if (mobH1 && data.hero.headline) mobH1.textContent = data.hero.headline;
+
+        var footerMobName = document.querySelector('.footer-mobile-name');
+        if (footerMobName && data.hero.headline) footerMobName.textContent = data.hero.headline;
+
+        var footerDisplayName = document.querySelector('.footer-display-name');
+        if (footerDisplayName && data.hero.headline) {
+          setMultilineText(footerDisplayName, data.hero.headline.trim().split(/\s+/).join('\n'));
         }
+
+        var captionName = document.querySelector('.about-portrait-caption .caption-name');
+        if (captionName && data.hero.headline) captionName.textContent = data.hero.headline;
+
         var tagline = document.querySelector('.hero-tagline');
-        if (tagline && data.hero.headline_sub) {
-          tagline.textContent = data.hero.headline_sub;
-        }
+        if (tagline && data.hero.headline_sub) tagline.textContent = data.hero.headline_sub;
+
         var bio = document.querySelector('.hero-bio');
         if (bio && data.hero.bio) bio.textContent = data.hero.bio;
+
         var phil = document.querySelector('.hero-philosophy em');
-        if (phil && data.hero.philosophy) phil.textContent = '"' + data.hero.philosophy.replace(/^"|"$/g, '') + '"';
+        if (phil && data.hero.philosophy) {
+          phil.textContent = '"' + data.hero.philosophy.replace(/^"|"$/g, '') + '"';
+        }
+
         var ctaPri = document.querySelector('.hero-cta-row .cta-primary');
-        if (ctaPri && data.hero.cta_primary_text) ctaPri.textContent = data.hero.cta_primary_text + ' →';
+        if (ctaPri && data.hero.cta_primary_text) {
+          ctaPri.textContent = data.hero.cta_primary_text + ' →';
+        }
+
         var ctaGhost = document.querySelector('.hero-cta-row .cta-ghost');
-        if (ctaGhost && data.hero.cta_secondary_text) ctaGhost.textContent = data.hero.cta_secondary_text;
+        if (ctaGhost && data.hero.cta_secondary_text) {
+          ctaGhost.textContent = data.hero.cta_secondary_text;
+        }
 
-        // Custom portrait image uploaded via CMS
-        if (data.hero.portrait_image) {
-          var mobAvatar = document.querySelector('.avatar-circle-img');
-          if (mobAvatar) mobAvatar.src = data.hero.portrait_image;
+        if (data.hero.portrait_image && data.hero.portrait_image.trim()) {
+          var heroSrc = data.hero.portrait_image.trim();
+          var heroMobAvatar = document.querySelector('.hero-mobile-avatar .avatar-circle-img');
+          if (heroMobAvatar) heroMobAvatar.src = heroSrc;
 
-          var frame = document.querySelector('.portrait-frame');
-          var existingPh = document.querySelector('.portrait-placeholder');
-          var existingImg = document.querySelector('.portrait-frame .portrait-img');
-          if (frame && data.hero.portrait_image.trim()) {
-            if (existingImg) {
-              existingImg.src = data.hero.portrait_image;
-            } else if (existingPh) {
-              var img = document.createElement('img');
-              img.src = data.hero.portrait_image;
-              img.alt = 'Studio portrait of Olasupo Abigael Tomilola, founder of OAT Photography';
-              img.className = 'portrait-img';
-              img.loading = 'eager';
-              frame.replaceChild(img, existingPh);
-            }
-          }
+          var heroFrameImg = document.querySelector('.portrait-frame .portrait-img');
+          if (heroFrameImg) heroFrameImg.src = heroSrc;
         }
       }
 
@@ -330,12 +369,16 @@
       if (data.nav) {
         if (data.nav.instagram_url) {
           document.querySelectorAll('a[href*="instagram.com"]').forEach(function(a) {
-            a.href = data.nav.instagram_url;
+            if (!a.closest('.portfolio-card') && !a.closest('.testimonial-slide') && !a.closest('.vertical-card')) {
+              a.href = data.nav.instagram_url;
+            }
           });
         }
         if (data.nav.tiktok_url) {
           document.querySelectorAll('a[href*="tiktok.com"]').forEach(function(a) {
-            a.href = data.nav.tiktok_url;
+            if (!a.closest('.vertical-card')) {
+              a.href = data.nav.tiktok_url;
+            }
           });
         }
         if (data.nav.facebook_url) {
@@ -345,15 +388,12 @@
         }
       }
 
-      // Selected Work cards
+      // Selected Work cards & Carousels
       if (Array.isArray(data.portfolio) && data.portfolio.length) {
         var cards = document.querySelectorAll('.portfolio-card');
         data.portfolio.forEach(function(item, idx) {
           var card = cards[idx];
           if (!card) return;
-
-          var link = card.querySelector('.card-frame-link');
-          if (link && item.url) link.href = item.url;
 
           var catTag = card.querySelector('.card-category-tag');
           if (catTag && item.category) catTag.textContent = item.category;
@@ -365,7 +405,12 @@
           if (titleLink) {
             if (item.url) titleLink.href = item.url;
             if (item.title) {
-              titleLink.innerHTML = item.title + ' <span class="title-arrow" aria-hidden="true">→</span>';
+              titleLink.textContent = item.title + ' ';
+              var arrowSpan = document.createElement('span');
+              arrowSpan.className = 'title-arrow';
+              arrowSpan.setAttribute('aria-hidden', 'true');
+              arrowSpan.textContent = '→';
+              titleLink.appendChild(arrowSpan);
             }
           }
 
@@ -377,11 +422,57 @@
             skillTag.textContent = (item.skill.indexOf('Skill:') === 0 ? '' : 'Skill: ') + item.skill;
           }
 
-          // If custom cover image is set
-          if (item.image && item.image.trim()) {
-            var coverArt = card.querySelector('.card-cover-art');
-            if (coverArt) {
-              coverArt.innerHTML = '<img src="' + item.image + '" alt="' + (item.title || '') + '" class="card-cover-image" loading="lazy" />';
+          // Update carousel slides if images array is provided
+          var carousel = card.querySelector('.card-carousel');
+          if (carousel && Array.isArray(item.images) && item.images.length) {
+            var track = carousel.querySelector('.carousel-track');
+            var currentImgs = Array.prototype.map.call(
+              carousel.querySelectorAll('.carousel-img'),
+              function(imgEl) { return imgEl.getAttribute('src'); }
+            );
+            var changed =
+              currentImgs.length !== item.images.length ||
+              item.images.some(function(src, i) { return currentImgs[i] !== src; });
+
+            if (changed && track) {
+              track.textContent = '';
+              item.images.forEach(function(imgSrc, sIdx) {
+                var slide = document.createElement('div');
+                slide.className = 'carousel-slide' + (sIdx === 0 ? ' is-active' : '');
+
+                var link = document.createElement('a');
+                link.href = item.url || '#work';
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = 'carousel-slide-link';
+                link.setAttribute(
+                  'aria-label',
+                  'View ' + (item.title || 'Collection') + ' photo ' + (sIdx + 1) + ' on Instagram'
+                );
+
+                var imgEl = document.createElement('img');
+                imgEl.src = imgSrc;
+                imgEl.alt = (item.title || 'Portfolio') + ' photo ' + (sIdx + 1);
+                imgEl.className = 'carousel-img';
+                imgEl.loading = sIdx === 0 ? 'eager' : 'lazy';
+
+                link.appendChild(imgEl);
+                slide.appendChild(link);
+                track.appendChild(slide);
+              });
+
+              var totalSpan = carousel.querySelector('.carousel-total');
+              var idxSpan = carousel.querySelector('.carousel-idx');
+              if (totalSpan) totalSpan.textContent = String(item.images.length);
+              if (idxSpan) idxSpan.textContent = '1';
+
+              if (typeof window.setupOATCarousel === 'function') {
+                window.setupOATCarousel(carousel);
+              }
+            } else if (item.url) {
+              carousel.querySelectorAll('.carousel-slide-link').forEach(function(a) {
+                a.href = item.url;
+              });
             }
           }
         });
@@ -393,6 +484,8 @@
         data.verticals.forEach(function(v, idx) {
           var card = vCards[idx];
           if (!card) return;
+          var num = card.querySelector('.vertical-num');
+          if (num && v.num) num.textContent = v.num;
           var title = card.querySelector('.vertical-title');
           if (title && v.title) title.textContent = v.title;
           var desc = card.querySelector('.vertical-desc');
@@ -400,59 +493,204 @@
           var link = card.querySelector('.vertical-link');
           if (link) {
             if (v.link_url) link.href = v.link_url;
-            if (v.link_text) link.innerHTML = v.link_text + ' <span aria-hidden="true">→</span>';
+            if (v.link_text) {
+              link.textContent = v.link_text + ' ';
+              var sp = document.createElement('span');
+              sp.setAttribute('aria-hidden', 'true');
+              sp.textContent = '→';
+              link.appendChild(sp);
+            }
           }
         });
       }
 
-      // Testimonials
+      // Testimonials (supports adding/removing testimonials dynamically)
       if (Array.isArray(data.testimonials) && data.testimonials.length) {
-        var slides = document.querySelectorAll('.testimonial-slide');
-        data.testimonials.forEach(function(t, idx) {
-          var s = slides[idx];
-          if (!s) return;
-          var q = s.querySelector('.testimonial-quote p em');
-          if (q && t.quote) q.textContent = '"' + t.quote.replace(/^"|"$/g, '') + '"';
-          var name = s.querySelector('.testimonial-name');
-          if (name && t.name) name.textContent = t.name;
-          var ctx = s.querySelector('.testimonial-context');
-          if (ctx && t.context) ctx.textContent = t.context;
-          var gLink = s.querySelector('.testimonial-gallery-link');
-          if (gLink && t.gallery_url) gLink.href = t.gallery_url;
-        });
+        var tTrack = document.getElementById('testimonialsTrack');
+        var tDots = document.querySelector('.t-dots');
+        if (tTrack && tDots) {
+          var totalT = data.testimonials.length;
+          tTrack.textContent = '';
+          tDots.textContent = '';
+
+          data.testimonials.forEach(function(t, idx) {
+            var slide = document.createElement('div');
+            slide.className = 'testimonial-slide' + (idx === 0 ? ' is-active' : '');
+            slide.setAttribute('role', 'group');
+            slide.setAttribute('aria-label', 'Testimonial ' + (idx + 1) + ' of ' + totalT);
+            if (idx !== 0) slide.setAttribute('aria-hidden', 'true');
+
+            var bq = document.createElement('blockquote');
+            bq.className = 'testimonial-quote';
+
+            var p = document.createElement('p');
+            var em = document.createElement('em');
+            em.textContent = '"' + String(t.quote || '').replace(/^"|"$/g, '') + '"';
+            p.appendChild(em);
+            bq.appendChild(p);
+
+            var foot = document.createElement('footer');
+            foot.className = 'testimonial-footer';
+
+            var strong = document.createElement('strong');
+            strong.className = 'testimonial-name';
+            strong.textContent = t.name || '';
+            foot.appendChild(strong);
+
+            var ctx = document.createElement('span');
+            ctx.className = 'testimonial-context';
+            ctx.textContent = t.context || '';
+            foot.appendChild(ctx);
+
+            if (t.gallery_url) {
+              var gLink = document.createElement('a');
+              gLink.href = t.gallery_url;
+              gLink.target = '_blank';
+              gLink.rel = 'noopener noreferrer';
+              gLink.className = 'testimonial-gallery-link';
+              gLink.textContent = 'View gallery →';
+              foot.appendChild(gLink);
+            }
+
+            bq.appendChild(foot);
+            slide.appendChild(bq);
+            tTrack.appendChild(slide);
+
+            var dot = document.createElement('button');
+            dot.className = 't-dot' + (idx === 0 ? ' t-dot--active' : '');
+            dot.setAttribute('data-index', String(idx));
+            dot.setAttribute('role', 'listitem');
+            dot.setAttribute('aria-label', 'Testimonial ' + (idx + 1));
+            dot.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+            tDots.appendChild(dot);
+          });
+
+          if (typeof initTestimonials === 'function') {
+            initTestimonials();
+          }
+        }
       }
 
       // About
       if (data.about) {
+        var aboutSrc = (data.about.portrait_image || (data.hero && data.hero.portrait_image) || '').trim();
+        if (aboutSrc) {
+          var aboutDeskImg = document.querySelector('.about-portrait-img');
+          if (aboutDeskImg) aboutDeskImg.src = aboutSrc;
+          var aboutMobImg = document.querySelector('.about-mobile-avatar .avatar-circle-img');
+          if (aboutMobImg) aboutMobImg.src = aboutSrc;
+        }
+
         var aboutBio = document.querySelector('.about-bio');
         if (aboutBio && data.about.bio) {
-          // preserve strong tag on @oat_graphy if present
-          aboutBio.innerHTML = data.about.bio.replace(/@oat_graphy/g, '<strong>@oat_graphy</strong>');
+          aboutBio.textContent = '';
+          var bioStr = data.about.bio;
+          var handleToken = '@oat_graphy';
+          var parts = bioStr.split(handleToken);
+          parts.forEach(function(part, i) {
+            aboutBio.appendChild(document.createTextNode(part));
+            if (i < parts.length - 1) {
+              var st = document.createElement('strong');
+              st.textContent = handleToken;
+              aboutBio.appendChild(st);
+            }
+          });
         }
+
         if (Array.isArray(data.about.tags) && data.about.tags.length) {
           var tagsContainer = document.querySelector('.about-tags');
           if (tagsContainer) {
-            tagsContainer.innerHTML = data.about.tags.map(function(tag) {
-              return '<span class="about-tag">' + tag + '</span>';
-            }).join('');
+            tagsContainer.textContent = '';
+            data.about.tags.forEach(function(tag) {
+              var span = document.createElement('span');
+              span.className = 'about-tag';
+              span.textContent = tag;
+              tagsContainer.appendChild(span);
+            });
           }
         }
       }
 
       // Contact & Footer
       if (data.contact) {
+        if (data.contact.portrait_image && data.contact.portrait_image.trim()) {
+          var cSrc = data.contact.portrait_image.trim();
+          var footerDeskImg = document.querySelector('.footer-portrait-img');
+          if (footerDeskImg) footerDeskImg.src = cSrc;
+          var footerMobImg = document.querySelector('.footer-mobile-avatar .avatar-circle-img');
+          if (footerMobImg) footerMobImg.src = cSrc;
+        }
+
         var footerBooking = document.querySelector('.footer-booking-row .cta-primary');
         if (footerBooking) {
           if (data.contact.booking_cta) footerBooking.textContent = data.contact.booking_cta + ' →';
           if (data.contact.instagram_url) footerBooking.href = data.contact.instagram_url;
         }
+
         var footerSub = document.querySelector('.footer-sub');
         if (footerSub && data.contact.footer_sub) {
-          footerSub.innerHTML = data.contact.footer_sub.replace(/\n/g, '<br />');
+          setMultilineText(footerSub, data.contact.footer_sub);
         }
+
         var markets = document.querySelector('.footer-locations p');
         if (markets && data.contact.primary_markets) {
           markets.textContent = data.contact.primary_markets;
+        }
+
+        // Sync handle text & URLs in About and Footer Contact List
+        if (data.contact.instagram_handle || data.contact.instagram_url) {
+          var igHandle = data.contact.instagram_handle || '@oat_graphy';
+          var igUrl = data.contact.instagram_url || (data.nav && data.nav.instagram_url);
+          updateLinkHrefAndLabel(
+            document.querySelectorAll('.about-social-stack a[href*="instagram.com"]'),
+            igUrl,
+            igHandle + ' on Instagram ↗'
+          );
+          updateLinkHrefAndLabel(
+            document.querySelectorAll('.footer-contact-list li:nth-child(1) a'),
+            igUrl,
+            igHandle + ' ↗'
+          );
+          if (igUrl) {
+            document.querySelectorAll('.footer-contact-list li:nth-child(4) a').forEach(function(a) {
+              a.href = igUrl;
+            });
+          }
+        }
+
+        if (data.contact.tiktok_handle || data.contact.tiktok_url) {
+          var ttHandle = data.contact.tiktok_handle || '@theoatgrapher';
+          var ttUrl = data.contact.tiktok_url || (data.nav && data.nav.tiktok_url);
+          updateLinkHrefAndLabel(
+            document.querySelectorAll('.about-social-stack a[href*="tiktok.com"]'),
+            ttUrl,
+            ttHandle + ' on TikTok ↗'
+          );
+          updateLinkHrefAndLabel(
+            document.querySelectorAll('.footer-contact-list li:nth-child(2) a'),
+            ttUrl,
+            ttHandle + ' ↗'
+          );
+          if (ttUrl) {
+            document.querySelectorAll('.footer-social-links a[href*="tiktok.com"]').forEach(function(a) {
+              a.href = ttUrl;
+            });
+          }
+        }
+
+        if (data.contact.facebook_name || data.contact.facebook_url) {
+          var fbName = data.contact.facebook_name || 'Olasupo Abigael Tomilola';
+          var fbUrl = data.contact.facebook_url || (data.nav && data.nav.facebook_url);
+          updateLinkHrefAndLabel(
+            document.querySelectorAll('.footer-contact-list li:nth-child(3) a'),
+            fbUrl,
+            fbName + ' ↗'
+          );
+          if (fbUrl) {
+            document.querySelectorAll('.footer-social-links a[href*="facebook.com"]').forEach(function(a) {
+              a.href = fbUrl;
+            });
+          }
         }
       }
     })
@@ -464,24 +702,33 @@
 
 /* ─── 10. INTERACTIVE PHOTO CAROUSELS (Selected Work) ───────────────── */
 (function initCardCarousels() {
-  var carousels = document.querySelectorAll('.card-carousel');
-  if (!carousels.length) return;
+  var carouselControllers = new WeakMap();
 
-  carousels.forEach(function(carousel) {
+  function setupCarousel(carousel) {
+    if (!carousel) return;
+    var existingCtrl = carouselControllers.get(carousel);
+    if (existingCtrl) existingCtrl.abort();
+
+    var ctrl = new AbortController();
+    var signal = ctrl.signal;
+    carouselControllers.set(carousel, ctrl);
+
     var slides = carousel.querySelectorAll('.carousel-slide');
     var total = slides.length;
-    if (total <= 1) return;
-
     var prevBtn = carousel.querySelector('.carousel-prev');
     var nextBtn = carousel.querySelector('.carousel-next');
     var idxSpan = carousel.querySelector('.carousel-idx');
     var dotsContainer = carousel.querySelector('.carousel-dots');
     var current = 0;
 
-    // Build indicator dots (max 7-9 dots to prevent visual crowding)
+    if (prevBtn) prevBtn.style.display = total <= 1 ? 'none' : '';
+    if (nextBtn) nextBtn.style.display = total <= 1 ? 'none' : '';
+    if (dotsContainer) dotsContainer.style.display = total <= 1 ? 'none' : '';
+    if (total <= 1) return;
+
     var numDots = Math.min(total, 7);
     if (dotsContainer) {
-      dotsContainer.innerHTML = '';
+      dotsContainer.textContent = '';
       for (var d = 0; d < numDots; d++) {
         var dot = document.createElement('span');
         dot.className = 'carousel-dot' + (d === 0 ? ' is-active' : '');
@@ -491,22 +738,20 @@
     var dots = dotsContainer ? dotsContainer.querySelectorAll('.carousel-dot') : [];
 
     function updateSlide(newIdx) {
+      if (!slides[current]) return;
       slides[current].classList.remove('is-active');
       current = (newIdx + total) % total;
       slides[current].classList.add('is-active');
 
-      // Ensure eager loading on accessed image
       var img = slides[current].querySelector('img');
       if (img && img.getAttribute('loading') === 'lazy') {
         img.setAttribute('loading', 'eager');
       }
 
-      // Update counter pill
       if (idxSpan) {
-        idxSpan.textContent = current + 1;
+        idxSpan.textContent = String(current + 1);
       }
 
-      // Update active dot
       if (dots.length) {
         dots.forEach(function(dot) { dot.classList.remove('is-active'); });
         var activeDotIdx = Math.round((current / (total - 1)) * (dots.length - 1));
@@ -521,7 +766,7 @@
         e.preventDefault();
         e.stopPropagation();
         updateSlide(current - 1);
-      });
+      }, { signal: signal });
     }
 
     if (nextBtn) {
@@ -529,15 +774,14 @@
         e.preventDefault();
         e.stopPropagation();
         updateSlide(current + 1);
-      });
+      }, { signal: signal });
     }
 
-    // Touch swipe support on mobile devices
     var touchStartX = 0;
     var touchEndX = 0;
     carousel.addEventListener('touchstart', function(e) {
       touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
+    }, { passive: true, signal: signal });
 
     carousel.addEventListener('touchend', function(e) {
       touchEndX = e.changedTouches[0].screenX;
@@ -549,9 +793,8 @@
           updateSlide(current - 1);
         }
       }
-    }, { passive: true });
+    }, { passive: true, signal: signal });
 
-    // Keyboard navigation when hovering or focusing on card
     carousel.addEventListener('keydown', function(e) {
       if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -560,6 +803,9 @@
         e.preventDefault();
         updateSlide(current - 1);
       }
-    });
-  });
+    }, { signal: signal });
+  }
+
+  window.setupOATCarousel = setupCarousel;
+  document.querySelectorAll('.card-carousel').forEach(setupCarousel);
 })();
