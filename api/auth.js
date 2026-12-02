@@ -8,6 +8,7 @@ const {
   requireAuth,
   requireAjaxHeader,
   readJsonBody,
+  githubFetch,
 } = require('./_utils');
 
 module.exports = async function handler(req, res) {
@@ -15,6 +16,34 @@ module.exports = async function handler(req, res) {
   const setup = getSetupStatus(cfg);
 
   if (req.method === 'GET') {
+    const reqUrl = new URL(req.url, 'http://localhost');
+    const action = reqUrl.searchParams.get('action');
+
+    // Public live content endpoint so CMS edits appear immediately without a Vercel rebuild
+    if (action === 'content') {
+      if (!cfg.githubToken) {
+        return sendJson(res, 404, { error: 'Live CMS token not configured' });
+      }
+      try {
+        const fileObj = await githubFetch(
+          `/repos/${cfg.owner}/${cfg.repo}/contents/content.json?ref=${encodeURIComponent(
+            cfg.branch
+          )}`,
+          cfg
+        );
+        const content = JSON.parse(
+          Buffer.from(fileObj.content, 'base64').toString('utf8')
+        );
+        return sendJson(res, 200, content, {
+          'Cache-Control': 'public, max-age=5, s-maxage=5, stale-while-revalidate=30',
+        });
+      } catch (err) {
+        return sendJson(res, 502, {
+          error: `Unable to fetch live content: ${err.message}`,
+        });
+      }
+    }
+
     const session = requireAuth(req, cfg);
     return sendJson(res, 200, {
       authenticated: Boolean(session),

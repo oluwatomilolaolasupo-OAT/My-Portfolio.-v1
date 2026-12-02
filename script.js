@@ -307,10 +307,33 @@ initTestimonials();
     });
   }
 
-  fetch('./content.json?_t=' + Date.now())
+  function setImgWithCmsFallback(imgEl, src) {
+    if (!imgEl || !src) return;
+    var cleanSrc = src.replace(/^\/+/, '');
+    if (imgEl.getAttribute('src') === cleanSrc) return;
+    delete imgEl.dataset.cmsFallback;
+    imgEl.onerror = function() {
+      if (!imgEl.dataset.cmsFallback) {
+        imgEl.dataset.cmsFallback = '1';
+        imgEl.src = '/api/blob?path=' + encodeURIComponent(cleanSrc);
+      }
+    };
+    imgEl.src = cleanSrc;
+  }
+
+  fetch('/api/auth?action=content&_t=' + Date.now())
     .then(function(res) {
-      if (!res.ok) throw new Error('CMS file not found');
-      return res.json();
+      if (res.ok) return res.json();
+      return fetch('./content.json?_t=' + Date.now()).then(function(fallbackRes) {
+        if (!fallbackRes.ok) throw new Error('CMS file not found');
+        return fallbackRes.json();
+      });
+    })
+    .catch(function() {
+      return fetch('./content.json?_t=' + Date.now()).then(function(fallbackRes) {
+        if (!fallbackRes.ok) throw new Error('CMS file not found');
+        return fallbackRes.json();
+      });
     })
     .then(function(data) {
       if (!data) return;
@@ -358,10 +381,10 @@ initTestimonials();
         if (data.hero.portrait_image && data.hero.portrait_image.trim()) {
           var heroSrc = data.hero.portrait_image.trim();
           var heroMobAvatar = document.querySelector('.hero-mobile-avatar .avatar-circle-img');
-          if (heroMobAvatar) heroMobAvatar.src = heroSrc;
+          setImgWithCmsFallback(heroMobAvatar, heroSrc);
 
           var heroFrameImg = document.querySelector('.portrait-frame .portrait-img');
-          if (heroFrameImg) heroFrameImg.src = heroSrc;
+          setImgWithCmsFallback(heroFrameImg, heroSrc);
         }
       }
 
@@ -451,7 +474,7 @@ initTestimonials();
                 );
 
                 var imgEl = document.createElement('img');
-                imgEl.src = imgSrc;
+                setImgWithCmsFallback(imgEl, imgSrc);
                 imgEl.alt = (item.title || 'Portfolio') + ' photo ' + (sIdx + 1);
                 imgEl.className = 'carousel-img';
                 imgEl.loading = sIdx === 0 ? 'eager' : 'lazy';
@@ -576,9 +599,9 @@ initTestimonials();
         var aboutSrc = (data.about.portrait_image || (data.hero && data.hero.portrait_image) || '').trim();
         if (aboutSrc) {
           var aboutDeskImg = document.querySelector('.about-portrait-img');
-          if (aboutDeskImg) aboutDeskImg.src = aboutSrc;
+          setImgWithCmsFallback(aboutDeskImg, aboutSrc);
           var aboutMobImg = document.querySelector('.about-mobile-avatar .avatar-circle-img');
-          if (aboutMobImg) aboutMobImg.src = aboutSrc;
+          setImgWithCmsFallback(aboutMobImg, aboutSrc);
         }
 
         var aboutBio = document.querySelector('.about-bio');
@@ -616,9 +639,9 @@ initTestimonials();
         if (data.contact.portrait_image && data.contact.portrait_image.trim()) {
           var cSrc = data.contact.portrait_image.trim();
           var footerDeskImg = document.querySelector('.footer-portrait-img');
-          if (footerDeskImg) footerDeskImg.src = cSrc;
+          setImgWithCmsFallback(footerDeskImg, cSrc);
           var footerMobImg = document.querySelector('.footer-mobile-avatar .avatar-circle-img');
-          if (footerMobImg) footerMobImg.src = cSrc;
+          setImgWithCmsFallback(footerMobImg, cSrc);
         }
 
         var footerBooking = document.querySelector('.footer-booking-row .cta-primary');

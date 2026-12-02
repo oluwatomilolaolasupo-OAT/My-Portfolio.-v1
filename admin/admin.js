@@ -217,7 +217,7 @@
     imgEl.onerror = function () {
       if (!state.stagedFiles.has(repoPath) && !imgEl.dataset.fallbackTried) {
         imgEl.dataset.fallbackTried = '1';
-        imgEl.src = RAW_GITHUB_BASE + repoPath.replace(/^\/+/, '') + '?t=' + Date.now();
+        imgEl.src = '/api/blob?path=' + encodeURIComponent(repoPath.replace(/^\/+/, ''));
       }
     };
   }
@@ -926,7 +926,7 @@
       setDirty(false);
       showBanner(
         'success',
-        'Published! Vercel will rebuild and reflect your changes live within ~30 seconds.',
+        'Published! Your changes are saved to GitHub and live on the website immediately.',
         pubRes.commitUrl,
         'View Commit ↗'
       );
