@@ -153,30 +153,37 @@
       "name": "Olawunmi Bankole",
       "context": "Studio Birthday Portraits — SW Nigeria, 2025",
       "gallery_url": "https://www.instagram.com/p/DPJVriMCIfH/"
+    },
+    {
+      "quote": "",
+      "name": "Client Name",
+      "context": "Event / Session — Location, Year",
+      "gallery_url": "https://www.instagram.com/oat_graphy/"
     }
   ],
   "about": {
     "portrait_image": "images/portraits/1003506782-mx6axi3w-g90p.webp",
-    "bio": "I am Olasupo Abigael Tomilola, the creative behind @oat_graphy, a photographer based in Southwest Nigeria specializing in weddings, milestone graduations, and expressive studio portraiture. Whether directing a vintage silhouette concept or documenting a bustling wedding day in Ibadan or Ekiti, I focus on clean lighting, authentic emotion, and natural skin tones. Every gallery featured above is a live client or creative portfolio project ready for viewing.",
+    "bio": "I am Olasupo Abigael Tomilola (theOATgrapher), the creative behind @oat_graphy, a photographer based in Southwest Nigeria specializing in weddings, milestone graduations, and expressive studio portraiture. Whether directing a vintage silhouette concept or documenting a bustling wedding day in Ibadan or Ekiti, I focus on clean lighting, authentic emotion, and natural skin tones. Every gallery featured above is a live client or creative portfolio project ready for viewing.",
     "tags": [
       "Wedding Photography",
+      "Contents",
       "Portraits",
-      "Editorial Concepts",
-      "Studio Lighting",
+      "Lifestyle",
+      "ModelsEditorial Concepts",
       "Natural Light",
       "Color Grading"
     ]
   },
   "contact": {
-    "portrait_image": "images/portraits/1003634363-mx6cbvl2-o76l.webp",
+    "portrait_image": "images/portraits/1002153936-mx6cdd3x-h0e4.webp",
     "instagram_url": "https://www.instagram.com/oat_graphy/",
     "instagram_handle": "@oat_graphy",
     "tiktok_url": "https://www.tiktok.com/@theoatgrapher",
     "tiktok_handle": "@theoatgrapher",
     "facebook_url": "https://www.facebook.com",
     "facebook_name": "Olasupo Abigael Tomilola",
-    "booking_cta": "Book via Instagram DM",
-    "footer_sub": "Weddings · Convocations · Editorial Portraits\nBased in Southwest Nigeria — Available across Nigeria",
-    "primary_markets": "Ibadan · Ekiti · Southwest Nigeria"
+    "booking_cta": "Book via Instagram DM or 08059443275",
+    "footer_sub": "Weddings · Lifestyle. Events. Convocations · Editorial Portraits\nBased in Southwest Nigeria — Available across Nigeria",
+    "primary_markets": "Ibadan ·Osogbo. Ekiti · Southwest Nigeria"
   }
 }
